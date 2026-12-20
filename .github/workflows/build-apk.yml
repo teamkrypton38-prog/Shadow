@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,11 +26,18 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Build ShadowCord APK
-        working-directory: app
+      - name: Check Android Source
+        run: |
+          ls -la
+          if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
+            echo "ERROR: Android Gradle source is missing!"
+            exit 1
+          fi
+
+      - name: Build APK
         run: gradle assembleDebug
 
-      - name: Upload ShadowCord APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ShadowCord-APK
