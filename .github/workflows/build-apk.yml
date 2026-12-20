@@ -26,14 +26,36 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Extract ShadowCord Source
-        run: |
-          unzip -o ShadowCord_Discord_Client_SRC.zip -d source
-          ls -R source
+      - name: Extract Source
+        run: unzip -o ShadowCord_Discord_Client_SRC.zip -d source
 
-      - name: Locate Gradle Project
+      - name: Fix Java Kotlin JVM Targets
         run: |
-          find source -name settings.gradle -o -name settings.gradle.kts
+          FILE=$(find source -path "*/app/build.gradle" -o -path "*/app/build.gradle.kts" | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "App Gradle file not found"
+            exit 1
+          fi
+          echo "Found: $FILE"
+          if [[ "$FILE" == *.kts ]]; then
+            sed -i '/android {/a\
+                compileOptions {\
+                    sourceCompatibility = JavaVersion.VERSION_17\
+                    targetCompatibility = JavaVersion.VERSION_17\
+                }\
+                kotlinOptions {\
+                    jvmTarget = "17"\
+                }' "$FILE"
+          else
+            sed -i '/android {/a\
+                compileOptions {\
+                    sourceCompatibility JavaVersion.VERSION_17\
+                    targetCompatibility JavaVersion.VERSION_17\
+                }\
+                kotlinOptions {\
+                    jvmTarget = "17"\
+                }' "$FILE"
+          fi
 
       - name: Build APK
         run: |
